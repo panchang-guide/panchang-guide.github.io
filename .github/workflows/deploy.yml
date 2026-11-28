@@ -1,0 +1,64 @@
+name: Build and deploy Panchang Guide
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # 00:45 India time (IST) every day. The renderer uses Asia/Kolkata,
+    # so raw HTML daily timings stay fresh without a manual commit.
+    - cron: '15 19 * * *'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Validate Panchang data
+        run: python tools/validate-panchang-data.py
+      - name: Test daily timing calculations
+        run: node tools/test-calculations.cjs
+      - name: Render current-day timing pages and city snapshots
+        run: node tools/render-daily-timing-pages.cjs
+      - name: Render raw HTML Panchang snapshots
+        run: python tools/render_daily_snapshots.py
+      - name: Check JavaScript syntax
+        run: |
+          node --check assets/js/calculations.js
+          node --check assets/js/panchang.js
+          node --check assets/js/site.js
+          node --check tools/render-daily-timing-pages.cjs
+      - name: Validate site HTML, links, metadata and structured data
+        run: python tools/validate-site.py
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Generate canonical URLs, hreflang and sitemap
+        run: node tools/generate-seo-files.cjs https://panchang-guide.github.io
+      - name: Prepare static files
+        run: |
+          mkdir -p _site
+          rsync -a --exclude='.git' --exclude='.github' --exclude='_site' ./ _site/
+      - name: Upload static site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '_site'
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
