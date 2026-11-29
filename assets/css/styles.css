@@ -97,3 +97,9 @@
 .calculator-card[data-calculator="rahu"] input[data-city],.calculator-card[data-calculator="rahu"] input[data-date]{min-width:0;width:100%;box-sizing:border-box}
 .calculator-card[data-calculator="rahu"] .calc-result-card .big-time{font-size:clamp(1.15rem,2.3vw,1.9rem);line-height:1.22;white-space:nowrap;word-break:normal;overflow-wrap:normal;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
 @media(max-width:480px){.calculator-card[data-calculator="rahu"] .form-grid{grid-template-columns:1fr}.calculator-card[data-calculator="rahu"] .form-grid .button-row{grid-column:auto}.calculator-card[data-calculator="rahu"] .calc-result-card .big-time{font-size:clamp(1.02rem,5.1vw,1.45rem)}}
+
+/* Mobile overflow guard: wide Choghadiya tables scroll inside their own wrappers. */
+html,body{max-width:100%;overflow-x:hidden}
+.container,.page-main,.content-layout,.article-card{min-width:0;max-width:100%}
+.calc-table-wrap,.table-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+img,svg,video,iframe{max-width:100%}

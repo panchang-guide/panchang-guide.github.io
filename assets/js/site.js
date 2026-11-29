@@ -73,7 +73,7 @@
   }
   function cityDisplay(city, locale) {
     if (city.label) return city.label;
-    return `${city.name}, ${city.state}`;
+    return city.state && city.state.toLowerCase() !== city.name.toLowerCase() ? `${city.name}, ${city.state}` : city.name;
   }
   function localWeekday(iso, locale) {
     const [y,m,d] = iso.split('-').map(Number);
@@ -210,7 +210,16 @@
     } else if (locationButton) {
       locationButton.hidden = true;
     }
-    if (root.dataset.autoCalculate === 'true') run();
+    // Static HTML is a fallback snapshot. If its displayed date is not today,
+    // refresh it immediately so a delayed/failed daily build cannot show yesterday's result.
+    const renderedDate = $('.result-heading span:last-child', resultNode);
+    const today = dateInIndia();
+    if (!root.dataset.dateOffset && renderedDate && renderedDate.textContent.trim() !== dateLabel(today, locale)) {
+      dateInput.value = today;
+      run();
+    } else if (root.dataset.autoCalculate === 'true') {
+      run();
+    }
   }
 
   function setupNav() {
