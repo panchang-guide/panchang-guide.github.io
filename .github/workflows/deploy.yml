@@ -5,8 +5,7 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    # 00:45 India time (IST) every day. The renderer uses Asia/Kolkata,
-    # so raw HTML daily timings stay fresh without a manual commit.
+    # 00:45 India time (IST) every day. Renderers use Asia/Kolkata.
     - cron: '15 19 * * *'
 
 permissions:
@@ -39,13 +38,15 @@ jobs:
         run: node tools/render-daily-timing-pages.cjs
       - name: Render raw HTML Panchang snapshots
         run: python tools/render_daily_snapshots.py
-      - name: Check JavaScript syntax
+      - name: Check JavaScript and renderer syntax
         run: |
           node --check assets/js/calculations.js
           node --check assets/js/panchang.js
           node --check assets/js/site.js
           node --check tools/render-daily-timing-pages.cjs
-      - name: Generate canonical URLs, hreflang and sitemap
+          node --check tools/generate-seo-files.cjs
+          python -m py_compile tools/render_daily_snapshots.py tools/validate-site.py
+      - name: Generate canonical URLs, hreflang, social metadata and sitemap
         run: node tools/generate-seo-files.cjs https://panchang-guide.github.io
       - name: Validate site HTML, links, metadata and structured data
         run: python tools/validate-site.py
@@ -54,7 +55,7 @@ jobs:
       - name: Prepare static files
         run: |
           mkdir -p _site
-          rsync -a --exclude='.git' --exclude='.github' --exclude='_site' ./ _site/
+          rsync -a --exclude='.git' --exclude='.github' --exclude='_site' --exclude='tools/__pycache__' ./ _site/
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:
