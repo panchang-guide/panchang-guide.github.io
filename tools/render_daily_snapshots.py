@@ -19,9 +19,10 @@ def read(city,year):
 def t(mins,lang):
  if not mins:return '—'
  return dt.datetime.fromtimestamp(mins*60,dt.timezone.utc).astimezone(dt.timezone(dt.timedelta(hours=5,minutes=30))).strftime('%-I:%M %p' if lang=='en' else '%-I:%M %p')
+MONTHS_HI=['जनवरी','फरवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर']
 def datefmt(iso,lang):
  d=dt.date.fromisoformat(iso)
- return d.strftime('%d %B %Y') if lang=='en' else f'{d.day} {d.month} {d.year}'
+ return d.strftime('%d %B %Y') if lang=='en' else f'{d.day} {MONTHS_HI[d.month-1]} {d.year}'
 def snapshot(rows,city_name,lang,title=''):
  hi=lang=='hi'; tithi=T_HI if hi else T_EN; nak=N_HI if hi else N_EN; yoga=Y_HI if hi else Y_EN; kar=K_HI if hi else K_EN
  if not rows:return ''
@@ -115,18 +116,34 @@ EVENTS={
  'sankashti': {'en':('Sankashti Chaturthi markers in 2027 · Chandigarh','dates when Chaturthi is present at the calculated local moonrise','Moonrise'), 'hi':('2027 में संकष्टी चतुर्थी संकेत · चंडीगढ़','जिन तारीखों में गणना किए गए स्थानीय चंद्रोदय पर चतुर्थी मौजूद है','चंद्रोदय')}
 }
 def event_snapshot(rows,event,lang):
+ rows=list(rows)
  hi=lang=='hi'; title,explain,time_label=EVENTS[event][lang]; hits=[]
- for r in rows:
-  if event=='ekadashi' and r[4] not in (10,25): continue
-  if event=='purnima' and r[4]!=14: continue
-  if event=='amavasya' and r[4]!=29: continue
+ for i,r in enumerate(rows):
+  if event in ('ekadashi','purnima','amavasya'):
+   targets={'ekadashi':(10,25),'purnima':(14,),'amavasya':(29,)}[event]
+   if r[4] in targets:
+    hits.append((r,r[1],(T_HI if hi else T_EN)[r[4]],datefmt(r[0],lang),'At local sunrise' if not hi else 'स्थानीय सूर्योदय पर'))
+   # If a target Tithi is skipped between consecutive sunrise samples, show the
+   # bounded two-date interval instead of silently dropping it. Exact transition
+   # moments are not part of this sunrise-sampled table, so do not invent a time.
+   if i+1<len(rows):
+    nxt=rows[i+1]; prev_idx=r[4]; next_idx=nxt[4]; delta=(next_idx-prev_idx)%30
+    if 1<delta<15:
+     for step in range(1,delta):
+      skipped=(prev_idx+step)%30
+      if skipped in targets:
+       label=(T_HI if hi else T_EN)[skipped]
+       span=f"{dt.date.fromisoformat(r[0]).day}–{dt.date.fromisoformat(nxt[0]).day} {MONTHS_HI[dt.date.fromisoformat(r[0]).month-1]} {dt.date.fromisoformat(r[0]).year}" if hi else f"{dt.date.fromisoformat(r[0]).day}–{dt.date.fromisoformat(nxt[0]).day} {dt.date.fromisoformat(r[0]).strftime('%B %Y')}"
+       basis='Between consecutive sunrises' if not hi else 'दो सूर्योदय के बीच'
+       hits.append((r,None,label,span,basis))
+   continue
   if event=='pradosh' and r[13] not in (12,27): continue
   if event=='sankashti' and (r[15] not in (3,18) or not r[14]): continue
-  stamp=r[2]+48 if event=='pradosh' else (r[14] if event=='sankashti' else r[1])
-  idx=r[13] if event=='pradosh' else (r[15] if event=='sankashti' else r[4])
+  stamp=r[2]+48 if event=='pradosh' else r[14]
+  idx=r[13] if event=='pradosh' else r[15]
   names=T_HI if hi else T_EN
-  hits.append((r,stamp,names[idx]))
- rows_html=''.join(f'<tr><td>{datefmt(r[0],lang)}</td><td>{name}</td><td>{t(stamp,lang)}</td><td>{time_label}</td></tr>' for r,stamp,name in hits)
+  hits.append((r,stamp,names[idx],datefmt(r[0],lang),time_label))
+ rows_html=''.join(f'<tr><td>{date_label}</td><td>{name}</td><td>{t(stamp,lang) if stamp is not None else ("—" if hi else "—")}</td><td>{basis}</td></tr>' for r,stamp,name,date_label,basis in hits)
  headers=['तारीख','तिथि','समय','समय का आधार'] if hi else ['Date','Tithi','Time','Time basis']
  disclaimer=('ये खगोलीय तिथि-संकेत हैं, अंतिम व्रत या पर्व पालन-तिथि नहीं। क्षेत्रीय नियम, दो दिन की तिथि, पारण और परंपरा के कारण तारीख बदल सकती है।' if hi else 'These are astronomical Tithi markers, not final fasting or festival observance dates. Regional rules, two-day Tithis, Parana and tradition can change the observed date.')
  city=('शहर: चंडीगढ़।' if hi else 'City: Chandigarh.')

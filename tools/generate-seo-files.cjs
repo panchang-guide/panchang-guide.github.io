@@ -35,6 +35,15 @@ for (const item of routes) {
     `<link rel="alternate" hreflang="x-default" href="${base}${enRoute}">`
   ].join('');
   html = html.replace('</head>', `${tags}</head>`);
+  const isHindi = item.route === '/hi/' || item.route.startsWith('/hi/');
+  const locale = isHindi ? 'hi_IN' : 'en_IN';
+  const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  const descMatch = html.match(/<meta[^>]+name=[\"']description[\"'][^>]+content=[\"']([^\"']*)[\"']/i) || html.match(/<meta[^>]+content=[\"']([^\"']*)[\"'][^>]+name=[\"']description[\"']/i);
+  const socialTitle = (titleMatch ? titleMatch[1].replace(/<[^>]+>/g, '').trim() : 'Panchang Guide').replace(/&amp;/g, '&').replace(/\"/g, '&quot;');
+  const socialDesc = (descMatch ? descMatch[1] : 'Daily Panchang and traditional timing calculators by city.').replace(/\"/g, '&quot;');
+  html = html.replace(/<meta\\s+property=[\"']og:locale[\"'][^>]*>/gi, '').replace(/<meta\\s+property=[\"']og:image(?::[^\"']+)?[\"'][^>]*>/gi, '').replace(/<meta\\s+name=[\"']twitter:[^\"']+[\"'][^>]*>/gi, '');
+  const social = `<meta property=\"og:locale\" content=\"${locale}\"><meta property=\"og:image\" content=\"${base}/assets/images/social-preview.png\"><meta property=\"og:image:width\" content=\"1200\"><meta property=\"og:image:height\" content=\"630\"><meta name=\"twitter:card\" content=\"summary_large_image\"><meta name=\"twitter:title\" content=\"${socialTitle}\"><meta name=\"twitter:description\" content=\"${socialDesc}\"><meta name=\"twitter:image\" content=\"${base}/assets/images/social-preview.png\">`;
+  html = html.replace('</head>', `${social}</head>`);
   fs.writeFileSync(item.file, html, 'utf8');
 }
 const entries = routes.map(({route}) => `  <url><loc>${base}${route}</loc></url>`).join('\n');

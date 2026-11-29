@@ -16,6 +16,7 @@ class PageParser(HTMLParser):
         if tag=='html': self.lang=a.get('lang','')
         if tag=='title': self.in_title=True
         if tag=='meta' and a.get('name'): self.meta[a.get('name').lower()]=a.get('content','')
+        if tag=='meta' and a.get('http-equiv','').lower()=='refresh': self.meta['refresh']=a.get('content','')
         if tag=='link' and a.get('rel') and a.get('href'):
             rel=' '.join(a.get('rel')) if isinstance(a.get('rel'),list) else a.get('rel')
             if 'canonical' in rel.lower(): self.meta['canonical']=a['href']
@@ -77,7 +78,9 @@ for p in pages:
     elif len(title)>60: add_error(f'{rel}: title is {len(title)} chars (>60): {title}')
     if len(parser.meta.get('description','').strip())<40: add_error(f'{rel}: missing/short meta description')
     if not parser.lang: add_error(f'{rel}: missing html lang')
-    if 'noindex' not in parser.meta.get('robots','').lower(): add_error(f'{rel}: expected noindex before final launch')
+    robots=parser.meta.get('robots','').lower()
+    if 'noindex' in robots and not parser.meta.get('refresh'): add_error(f'{rel}: expected index,follow for launch page')
+    if 'index' not in robots and 'noindex' not in robots: add_error(f'{rel}: missing robots directive')
     can=parser.meta.get('canonical','')
     if not can.startswith(SITE+'/'): add_error(f'{rel}: missing or incorrect absolute canonical')
     types=[]
@@ -120,5 +123,5 @@ if errors:
     for x in errors[:200]: print(' -',x)
     if len(errors)>200: print(f' - ... {len(errors)-200} additional issues')
     sys.exit(1)
-print(f'PASS: {len(pages)} HTML pages; titles, descriptions, lang, noindex, canonical and schema checks.')
+print(f'PASS: {len(pages)} HTML pages; titles, descriptions, lang, indexing, canonical and schema checks.')
 print(f'PASS: internal links/assets and anchors checked; sitemap has {len(urls)} URLs; {len(data_files)} city/year data files present.')

@@ -33,17 +33,13 @@ Sunrise and sunset use an approximate 90.833-degree zenith convention for the ap
 4. Push to `main`. The workflow validates the packaged data, runs calculator tests, creates daily raw HTML snapshots, generates the city-specific Rahu Kaal/Choghadiya pages, writes canonical/hreflang tags and sitemap, then deploys.
 5. The workflow also refreshes the raw daily data every day at approximately 00:45 IST.
 
-## Indexing is intentionally disabled for this release
+## Indexing is enabled for launch
 
-Every HTML page is shipped with `noindex,follow`. This allows the site to be tested without asking Google to index the in-progress release. `robots.txt` permits crawling; it does not block Google from seeing the noindex directive. Do not submit the sitemap in Search Console yet.
+Public canonical pages ship with `index,follow,max-image-preview:large`. Legacy redirect stubs and the 404 page remain `noindex` because they are not standalone search landing pages. `robots.txt` permits crawling and points to the generated sitemap.
 
-After you have reviewed the live website and decided that the content, data and policies are final, run:
+The daily GitHub Actions workflow refreshes date-specific snapshots, regenerates canonical/hreflang/social metadata and the sitemap, then validates the full site before deployment. Submit `https://panchang-guide.github.io/sitemap.xml` in Google Search Console after reviewing the live release.
 
-```bash
-node tools/set-indexing.cjs enable
-```
-
-Commit and push the changed HTML files. The next deployment will publish `index,follow`. Then submit `https://panchang-guide.github.io/sitemap.xml` in Google Search Console. To return to development mode, run `node tools/set-indexing.cjs disable` and redeploy.
+To temporarily return to development mode, run `node tools/set-indexing.cjs disable`, commit and redeploy. Re-enable with `node tools/set-indexing.cjs enable` after QA.
 
 ## Files and maintenance
 

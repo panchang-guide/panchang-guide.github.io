@@ -42,7 +42,7 @@ Vrat/festival markers are not final observance assignments. The event explorer u
 - Published IMD Rashtriya Panchang daily entries for 27, 28 and 29 November 2026 checked against the Chandigarh dataset for Tithi, Nakshatra, Yoga and Karana transition moments; all are within one minute (often exact to the minute).
 - 720 deterministic solar/daylight regression cases run across 30 cities and 3 dates. These verify regression consistency, not a broad published-reference solar validation set.
 - JavaScript syntax checks run for the calculator, Panchang UI and daily renderers.
-- A static-site audit checks 324 HTML pages for titles, descriptions, language, noindex, canonical links, structured data and local links/assets; the current sitemap has 322 non-legacy URLs.
+- A static-site audit checks 328 HTML pages for titles, descriptions, language, indexing, canonical links, structured data and local links/assets; the current sitemap has 326 non-legacy URLs.
 
 The three-day published reference check is a useful spot-check, not proof that all 109,560 rows or every regional observance assignment are certified. City coordinates are approximate centre points. Confirm important ritual timing against the regional Panchang followed by the family.
 
@@ -52,7 +52,7 @@ The three-day published reference check is a useful spot-check, not proof that a
 - Canonical and English/Hindi hreflang pairs are generated during the GitHub Pages workflow.
 - BreadcrumbList and WebApplication structured data are present on relevant pages.
 - Sitemap and robots.txt are regenerated during deployment.
-- All pages intentionally retain `noindex,follow` until the owner approves the live release. Do not submit the sitemap to Search Console before then.
+- Canonical public pages use `index,follow`; the 404 page and legacy redirect stubs remain `noindex`. Submit the sitemap after checking the live release.
 
 ## Remaining boundaries (disclosed, not hidden)
 

@@ -3,7 +3,7 @@
 **Package date:** 28 November 2026  
 **Target URL:** https://panchang-guide.github.io/  
 **Deployment:** GitHub Pages via GitHub Actions  
-**Indexing state:** deliberately `noindex,follow` on every HTML page
+**Indexing state:** `index,follow` on canonical public pages; legacy redirects and 404 remain `noindex`
 
 ## Included in the release
 
@@ -25,12 +25,12 @@
 
 | Check | Result |
 |---|---:|
-| HTML pages | 324 checked |
-| Sitemap URLs | 322 (legacy redirects excluded) |
+| HTML pages | 328 checked |
+| Sitemap URLs | 326 (legacy redirects excluded) |
 | Page titles | All at or below 60 characters |
 | Meta descriptions / HTML language | Present and validated |
 | Canonical URL | Absolute target-domain canonical on all pages |
-| Robots metadata | `noindex,follow` on all pages |
+| Robots metadata | `index,follow` on canonical pages; redirects/404 are `noindex` |
 | Structured data | Valid JSON-LD; BreadcrumbList on all pages; WebApplication on tool/app pages |
 | Internal local links, assets and anchors | Passed |
 | City/year Panchang files | 300 checked |
@@ -57,7 +57,7 @@ The published IMD comparison is a three-day spot-check, not certification of eve
 
 1. Upload the **contents** of this ZIP into the repository root; do not upload the ZIP file itself and do not nest the files inside an extra folder.
 2. In GitHub Pages settings choose **GitHub Actions** as the deployment source.
-3. Let the workflow deploy with `noindex,follow` still enabled. Test desktop and mobile, city/date changes, bilingual switching, and a sample of local Panchang values.
-4. Only after the live site is approved, use `node tools/set-indexing.cjs enable`, commit and push the changes, then submit `https://panchang-guide.github.io/sitemap.xml` in Google Search Console.
+3. The workflow publishes canonical pages with `index,follow`; legacy redirect stubs and the 404 page stay `noindex`. Test desktop and mobile, city/date changes, bilingual switching, and sample Panchang values.
+4. After reviewing the live site, submit `https://panchang-guide.github.io/sitemap.xml` in Google Search Console.
 
 For further methodology or feature details, read `README.md`, `CONTENT_AUDIT.md` and `RELEASE_NOTES_2026-11-28.md` in the package.

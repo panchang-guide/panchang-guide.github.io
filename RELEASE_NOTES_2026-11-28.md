@@ -18,7 +18,7 @@
 - Preferred `/rahu-kaal/` paths retained; old `/rahukaal/` paths are noindex redirects.
 - Canonical URLs, English/Hindi hreflang, sitemap and robots files generated during deployment.
 - Daily GitHub Actions workflow refreshes raw HTML date/timing snapshots.
-- All pages remain `noindex,follow` until the owner performs the final indexing release.
+- Canonical public pages are `index,follow`; legacy redirects and the 404 page remain `noindex`.
 
 ## Calculation and editorial boundaries
 
@@ -32,7 +32,13 @@ Event explorers show astronomical Tithi markers only. They do not determine all 
 
 - `python tools/validate-panchang-data.py` — checks 300 datasets, 109,560 date rows and three published IMD sample dates.
 - `node tools/test-calculations.cjs` — runs 720 deterministic daylight timing regressions.
-- `python tools/validate-site.py` — checks 324 HTML pages, metadata, noindex, canonical URLs, structured data and local links/assets.
+- `python tools/validate-site.py` — checks 328 HTML pages, metadata, indexing directives, canonical URLs, structured data and local links/assets.
 - Node syntax checks run in GitHub Actions for all browser-side scripts and timing renderers.
 
 See `CONTENT_AUDIT.md` and `README.md` for the exact methodology, publishing steps and known limitations.
+
+## Follow-up fixes (2026-11-29)
+- Daily Rahu Kaal and Choghadiya calculators now detect an outdated pre-rendered result on page load and recalculate for the current India date. This protects visitors when the scheduled daily build is delayed or fails.
+- Ekadashi, Purnima and Amavasya event lists now identify skipped Tithis between consecutive local sunrises and show the bounded date/time window instead of an em dash. Exact ingress/egress clock times are not present in the current event dataset, so the UI clearly labels the sunrise-to-sunrise bounds rather than inventing exact times.
+- Shortened the Date Explorer and Vara meta descriptions.
+- City/state labels now avoid repeating identical values (for example, “Chandigarh, Chandigarh”). The daily-page generator includes the same rule for future builds.
