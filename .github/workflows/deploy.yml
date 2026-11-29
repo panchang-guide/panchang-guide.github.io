@@ -45,12 +45,12 @@ jobs:
           node --check assets/js/panchang.js
           node --check assets/js/site.js
           node --check tools/render-daily-timing-pages.cjs
+      - name: Generate canonical URLs, hreflang and sitemap
+        run: node tools/generate-seo-files.cjs https://panchang-guide.github.io
       - name: Validate site HTML, links, metadata and structured data
         run: python tools/validate-site.py
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Generate canonical URLs, hreflang and sitemap
-        run: node tools/generate-seo-files.cjs https://panchang-guide.github.io
       - name: Prepare static files
         run: |
           mkdir -p _site
