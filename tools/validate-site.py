@@ -6,7 +6,7 @@ from urllib.parse import urlparse, unquote
 from html import unescape
 import json, re, sys, xml.etree.ElementTree as ET
 ROOT=Path(__file__).resolve().parent.parent
-SITE='https://panchang-guide.github.io'
+SITE='https://panchang-guide.netlify.app'
 errors=[]; pages=list(ROOT.rglob('index.html'))
 class PageParser(HTMLParser):
     def __init__(self):

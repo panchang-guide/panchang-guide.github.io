@@ -1,0 +1,26 @@
+[build]
+  publish = "."
+  command = """
+    python3 tools/validate-panchang-data.py &&
+    node tools/test-calculations.cjs &&
+    node tools/render-daily-timing-pages.cjs &&
+    python3 tools/render_daily_snapshots.py &&
+    node tools/generate-seo-files.cjs https://panchang-guide.netlify.app &&
+    python3 tools/validate-site.py
+  """
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Legacy spelling: answer with a real 301. The HTML stubs stay in the project.
+[[redirects]]
+  from = "/rahukaal/"
+  to = "/rahu-kaal/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/hi/rahukaal/"
+  to = "/hi/rahu-kaal/"
+  status = 301
+  force = true

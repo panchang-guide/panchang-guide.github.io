@@ -26,8 +26,8 @@ for (const item of routes) {
   const enRoute = langHindi ? item.route.replace(/^\/hi(?=\/|$)/, '') || '/' : item.route;
   const hiRoute = langHindi ? item.route : `/hi${item.route === '/' ? '/' : item.route}`;
   let html = fs.readFileSync(item.file, 'utf8');
-  html = html.replace(/\n?\s*<link rel="canonical"[^>]*>/gi, '');
-  html = html.replace(/\n?\s*<link rel="alternate" hreflang="[^"]+"[^>]*>/gi, '');
+  html = html.replace(/\n?\s*<link\b[^>]*\brel="canonical"[^>]*>/gi, '');
+  html = html.replace(/\n?\s*<link\b(?=[^>]*\bhreflang=)[^>]*>/gi, '');
   const tags = [
     `<link rel="canonical" href="${base}${item.route}">`,
     `<link rel="alternate" hreflang="en" href="${base}${enRoute}">`,
